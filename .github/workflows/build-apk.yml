@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Restore icon assets
+        run: |
+          mkdir -p assets
+          for f in assets-b64/*.png.b64; do base64 -d "$f" > "assets/$(basename "$f" .b64)"; done
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk Ada-Khata.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ada-Khata-APK
+          path: Ada-Khata.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-${{ github.run_number }}" Ada-Khata.apk --title "Ada Khata test APK (build ${{ github.run_number }})" --notes "Guest mode works offline. Supabase/Google sign-in needs .env configuration."
