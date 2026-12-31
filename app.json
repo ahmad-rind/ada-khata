@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Ada Khata",
+    "slug": "ada-khata",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.adakhata.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#086143",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Ada Khata unlock karne ke liye"
+        }
+      ],
+      "expo-font"
+    ],
+    "scheme": "adakhata"
+  }
+}

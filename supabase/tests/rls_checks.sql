@@ -1,0 +1,15 @@
+-- Manual RLS verification (run in Supabase SQL editor after creating two test users).
+-- Replace the UUIDs, then run each block as the respective authenticated user
+-- (SQL editor: use "Run as" / set role authenticated + request.jwt.claims).
+--
+-- 1. User B must see zero of user A's rows:
+--    select count(*) from public.trucks;          -- expect only B's rows
+-- 2. User B must NOT be able to attach an entry to user A's truck
+--    (composite FK + RLS should reject this insert):
+--    insert into public.ledger_entries(id, user_id, truck_id, direction, amount, date)
+--    values (gen_random_uuid(), '<B_UUID>', '<A_TRUCK_UUID>', 'diye', 100, current_date);
+--    -- expect: foreign key / RLS violation
+-- 3. User B must NOT update or delete user A's truck:
+--    update public.trucks set name = 'hacked' where id = '<A_TRUCK_UUID>';  -- expect 0 rows
+--    delete from public.trucks where id = '<A_TRUCK_UUID>';                  -- expect 0 rows
+select 'see comments above' as instructions;
